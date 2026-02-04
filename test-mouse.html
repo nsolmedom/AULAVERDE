@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Mouse - AgroLingo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+
+        .test-box {
+            background: white;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            background: #58cc02;
+            color: white;
+            border: none;
+            border-radius: 8px;
+        }
+
+        button:hover {
+            background: #46a302;
+        }
+
+        .option {
+            padding: 15px;
+            margin: 10px 0;
+            background: #f7f7f7;
+            border: 2px solid #d0d0d0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: #e5e5e5;
+            border-color: #58cc02;
+        }
+
+        .option.selected {
+            background: rgba(88, 204, 2, 0.1);
+            border-color: #58cc02;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: 4px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🧪 Test de Interacción del Mouse</h1>
+
+    <div class="test-box">
+        <h2>Test 1: Botón Simple</h2>
+        <button id="test-btn">Haz clic aquí</button>
+        <p id="click-count">Clics: 0</p>
+    </div>
+
+    <div class="test-box">
+        <h2>Test 2: Selección de Opciones</h2>
+        <div class="option" data-value="1">Opción 1</div>
+        <div class="option" data-value="2">Opción 2</div>
+        <div class="option" data-value="3">Opción 3</div>
+        <p id="selected">Seleccionado: Ninguno</p>
+    </div>
+
+    <div class="test-box">
+        <h2>Test 3: Input de Texto</h2>
+        <input type="text" id="text-input" placeholder="Escribe algo aquí..."
+            style="width: 100%; padding: 10px; font-size: 16px;">
+        <p>Intenta seleccionar este texto con el mouse</p>
+    </div>
+
+    <div id="result">
+        ✅ ¡Todo funciona correctamente! El mouse está respondiendo.
+    </div>
+
+    <script>
+        // Test 1: Contador de clics
+        let clickCount = 0;
+        document.getElementById('test-btn').addEventListener('click', function () {
+            clickCount++;
+            document.getElementById('click-count').textContent = 'Clics: ' + clickCount;
+            document.getElementById('result').style.display = 'block';
+            console.log('Botón clickeado:', clickCount);
+        });
+
+        // Test 2: Selección de opciones
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function () {
+                document.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                document.getElementById('selected').textContent = 'Seleccionado: Opción ' + this.dataset.value;
+                document.getElementById('result').style.display = 'block';
+                console.log('Opción seleccionada:', this.dataset.value);
+            });
+        });
+
+        // Test 3: Input
+        document.getElementById('text-input').addEventListener('input', function () {
+            console.log('Texto ingresado:', this.value);
+        });
+
+        console.log('Test de mouse cargado correctamente');
+    </script>
+</body>
+
+</html>

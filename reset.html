@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reiniciar AgroLingo</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            max-width: 500px;
+        }
+
+        h1 {
+            color: #58cc02;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            color: #4b4b4b;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        button {
+            background: #58cc02;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(88, 204, 2, 0.3);
+        }
+
+        button:hover {
+            background: #46a302;
+            transform: scale(1.05);
+        }
+
+        .success {
+            display: none;
+            color: #58cc02;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 1rem;
+        }
+
+        .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="icon">🌱</div>
+        <h1>Reiniciar AgroLingo</h1>
+        <p>Haz clic en el botón para limpiar todos los datos y volver a la pantalla de inicio de sesión.</p>
+        <button onclick="resetApp()">🔄 Reiniciar Aplicación</button>
+        <div class="success" id="success">✅ ¡Listo! Abriendo AgroLingo...</div>
+    </div>
+
+    <script>
+        function resetApp() {
+            // Limpiar todos los datos de AgroLingo
+            const keys = Object.keys(localStorage);
+            keys.forEach(key => {
+                if (key.startsWith('agroLingo_')) {
+                    localStorage.removeItem(key);
+                }
+            });
+
+            // Mostrar mensaje de éxito
+            document.getElementById('success').style.display = 'block';
+
+            // Redirigir a la aplicación después de 1 segundo
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1000);
+        }
+    </script>
+</body>
+
+</html>

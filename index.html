@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AulaVerde - Aprende agronomía de forma divertida y gamificada">
+    <title>AulaVerde - Aprende Agronomía</title>
+    <script src="config.js"></script>
+    <script src="ai-service.js"></script>
+    <script src="icons.js"></script>
+    <script src="icon-mapper.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Login/Register Screen -->
+    <div id="auth-screen" class="auth-screen">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-logo">
+                    <span class="logo-icon">🌱</span>
+                    <h1>AulaVerde</h1>
+                    <p>Aprende Agronomía de forma divertida</p>
+                </div>
+
+                <!-- Login Form -->
+                <div id="login-form" class="auth-form active">
+                    <h2>Iniciar Sesión</h2>
+                    <div class="form-group">
+                        <label for="login-email">Correo Electrónico</label>
+                        <input type="email" id="login-email" class="form-input" placeholder="tu@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Contraseña</label>
+                        <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+                    </div>
+                    <div class="form-error" id="login-error"></div>
+                    <button class="btn btn-primary btn-full" id="login-btn">Iniciar Sesión</button>
+                    <p class="auth-switch">¿No tienes cuenta? <a href="#" id="show-register">Regístrate</a></p>
+                </div>
+
+                <!-- Register Form -->
+                <div id="register-form" class="auth-form">
+                    <h2>Crear Cuenta</h2>
+                    <div class="form-group">
+                        <label for="register-name">Nombre Completo</label>
+                        <input type="text" id="register-name" class="form-input" placeholder="Tu nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Correo Electrónico</label>
+                        <input type="email" id="register-email" class="form-input" placeholder="tu@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Contraseña</label>
+                        <input type="password" id="register-password" class="form-input"
+                            placeholder="Mínimo 6 caracteres" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Selecciona tu Avatar</label>
+                        <div class="avatar-selector" id="avatar-selector">
+                            <div class="avatar-option selected" data-avatar="👨‍🌾">👨‍🌾</div>
+                            <div class="avatar-option" data-avatar="👩‍🌾">👩‍🌾</div>
+                            <div class="avatar-option" data-avatar="🧑‍🌾">🧑‍🌾</div>
+                            <div class="avatar-option" data-avatar="🌱">🌱</div>
+                            <div class="avatar-option" data-avatar="🌾">🌾</div>
+                            <div class="avatar-option" data-avatar="🌻">🌻</div>
+                        </div>
+                    </div>
+                    <div class="form-error" id="register-error"></div>
+                    <button class="btn btn-primary btn-full" id="register-btn">Crear Cuenta</button>
+                    <p class="auth-switch">¿Ya tienes cuenta? <a href="#" id="show-login">Inicia Sesión</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container" id="main-app" style="display: none;">
+        <!-- Header -->
+        <header class="header">
+            <a href="#" class="logo">
+                <span class="logo-icon">🌱</span>
+                <span>AulaVerde</span>
+            </a>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span class="stat-icon streak-flame">🔥</span>
+                    <span id="streak-count">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon xp-star">⭐</span>
+                    <span id="xp-count">0</span>
+                    <span>XP</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon hearts-icon">❤️</span>
+                    <span id="hearts-count">5</span>
+                </div>
+                <div class="level-badge">
+                    <span>Nivel </span>
+                    <span id="level-count">1</span>
+                </div>
+                <button class="btn-logout" id="logout-btn" title="Cerrar Sesión">🚪</button>
+            </div>
+        </header>
+
+        <!-- Hamburger Menu Button (Mobile) -->
+        <button class="hamburger-menu" id="hamburger-btn" aria-label="Menú">
+            <div class="hamburger-icon">
+                <span></span>
+                <span style="margin: 7px 0;"></span>
+                <span></span>
+            </div>
+        </button>
+
+        <!-- Navigation Overlay -->
+        <div class="nav-overlay" id="nav-overlay"></div>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-screen="learning-path">
+                🎯 Aprender
+            </button>
+            <button class="nav-tab" data-screen="statistics">
+                📊 Estadísticas
+            </button>
+            <button class="nav-tab" data-screen="leaderboard">
+                🏅 Clasificación
+            </button>
+            <button class="nav-tab" data-screen="daily-challenge">
+                🎯 Desafío Diario
+            </button>
+            <button class="nav-tab" data-screen="profile">
+                👤 Perfil
+            </button>
+            <button class="nav-tab" data-screen="achievements">
+                🏆 Logros
+            </button>
+            <button class="nav-tab" data-screen="settings">
+                ⚙️ Configuración
+            </button>
+            <button class="nav-tab" data-screen="ai-generator">
+                🤖 Generar Curso IA
+            </button>
+            <button class="nav-tab" data-screen="report">
+                📄 Reporte
+            </button>
+        </nav>
+
+        <!-- Learning Path Screen -->
+        <div id="learning-path-screen" class="screen active">
+            <!-- AI Course Info (shown when there's a course in progress) -->
+            <div id="ai-course-info" class="ai-course-info" style="display: none;">
+                <div class="ai-course-header">
+                    <h3 id="ai-course-title">🤖 Curso: </h3>
+                    <p id="ai-course-progress">Módulos completados: 0</p>
+                </div>
+                <button class="btn btn-primary" id="continue-course-btn">
+                    ➕ Continuar Curso
+                </button>
+                <button class="btn btn-secondary" id="finish-course-btn" style="margin-left: 10px;">
+                    ✅ Finalizar Curso
+                </button>
+            </div>
+
+            <div class="learning-path" id="learning-path-container">
+                <!-- Units and lessons will be dynamically generated here -->
+            </div>
+        </div>
+
+        <!-- Statistics Screen -->
+        <div id="statistics-screen" class="screen">
+            <div class="statistics-container">
+                <h2 class="screen-title">📊 Tus Estadísticas</h2>
+                <div class="stats-overview">
+                    <div class="stat-card-large">
+                        <div class="stat-card-icon">⏱️</div>
+                        <div class="stat-card-value" id="total-study-time">0 min</div>
+                        <div class="stat-card-label">Tiempo Total de Estudio</div>
+                    </div>
+                    <div class="stat-card-large">
+                        <div class="stat-card-icon">📅</div>
+                        <div class="stat-card-value" id="days-active">0</div>
+                        <div class="stat-card-label">Días Activos</div>
+                    </div>
+                    <div class="stat-card-large">
+                        <div class="stat-card-icon">🎯</div>
+                        <div class="stat-card-value" id="best-streak">0</div>
+                        <div class="stat-card-label">Mejor Racha</div>
+                    </div>
+                </div>
+                <div class="progress-by-unit">
+                    <h3>Progreso por Unidad</h3>
+                    <div id="unit-progress-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard Screen -->
+        <div id="leaderboard-screen" class="screen">
+            <div class="leaderboard-container">
+                <h2 class="screen-title">🏅 Clasificación Global</h2>
+                <div class="leaderboard-filters">
+                    <button class="filter-btn active" data-filter="all">Todo el Tiempo</button>
+                    <button class="filter-btn" data-filter="month">Este Mes</button>
+                    <button class="filter-btn" data-filter="week">Esta Semana</button>
+                </div>
+                <div class="leaderboard-list" id="leaderboard-list">
+                    <!-- Leaderboard entries will be generated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily Challenge Screen -->
+        <div id="daily-challenge-screen" class="screen">
+            <div class="challenge-container">
+                <h2 class="screen-title">🎯 Desafío Diario</h2>
+                <div class="challenge-card" id="daily-challenge-card">
+                    <!-- Challenge content will be generated here -->
+                </div>
+                <div class="challenge-history">
+                    <h3>Historial de Desafíos</h3>
+                    <div id="challenge-history-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson Screen -->
+        <div id="lesson-screen" class="screen">
+            <div class="lesson-container">
+                <div class="lesson-header">
+                    <div class="progress-bar-container">
+                        <div class="progress-label">
+                            <span>Progreso</span>
+                            <span id="question-progress">0/0</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-card" id="question-container">
+                    <!-- Question content will be dynamically generated here -->
+                </div>
+
+                <div class="feedback" id="feedback">
+                    <h3 class="feedback-title" id="feedback-title"></h3>
+                    <p id="feedback-text"></p>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" id="skip-btn">Saltar</button>
+                    <button class="btn btn-primary" id="check-btn" disabled>Comprobar</button>
+                    <button class="btn btn-primary hidden" id="continue-btn">Continuar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Screen -->
+        <div id="profile-screen" class="screen">
+            <div class="profile-container">
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar" id="profile-avatar">👨‍🌾</div>
+                        <h2 class="profile-name" id="profile-name">Estudiante de Agronomía</h2>
+                        <p class="profile-level">Nivel <span id="profile-level">1</span></p>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-card-icon">⭐</div>
+                            <div class="stat-card-value" id="profile-xp">0</div>
+                            <div class="stat-card-label">XP Total</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-icon">🔥</div>
+                            <div class="stat-card-value" id="profile-streak">0</div>
+                            <div class="stat-card-label">Racha (días)</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-icon">✅</div>
+                            <div class="stat-card-value" id="profile-completed">0</div>
+                            <div class="stat-card-label">Lecciones Completadas</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-icon">🎯</div>
+                            <div class="stat-card-value" id="profile-accuracy">0%</div>
+                            <div class="stat-card-label">Precisión</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Achievements Screen -->
+        <div id="achievements-screen" class="screen">
+            <div class="achievements-container">
+                <h2 class="screen-title">🏆 Tus Logros</h2>
+                <div class="achievements-grid" id="achievements-container">
+                    <!-- Achievements will be dynamically generated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Screen -->
+        <div id="settings-screen" class="screen">
+            <div class="settings-container">
+                <h2 class="screen-title">⚙️ Configuración</h2>
+
+                <div class="settings-section">
+                    <h3>Perfil</h3>
+                    <div class="form-group">
+                        <label for="settings-name">Nombre</label>
+                        <input type="text" id="settings-name" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Avatar</label>
+                        <div class="avatar-selector" id="settings-avatar-selector">
+                            <div class="avatar-option" data-avatar="👨‍🌾">👨‍🌾</div>
+                            <div class="avatar-option" data-avatar="👩‍🌾">👩‍🌾</div>
+                            <div class="avatar-option" data-avatar="🧑‍🌾">🧑‍🌾</div>
+                            <div class="avatar-option" data-avatar="🌱">🌱</div>
+                            <div class="avatar-option" data-avatar="🌾">🌾</div>
+                            <div class="avatar-option" data-avatar="🌻">🌻</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="save-profile-btn">Guardar Cambios</button>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Preferencias</h3>
+                    <div class="form-group">
+                        <label for="daily-goal">Meta Diaria de XP</label>
+                        <input type="number" id="daily-goal" class="form-input" min="50" step="50" value="100">
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="sound-effects" checked>
+                            <span>Efectos de Sonido</span>
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="notifications" checked>
+                            <span>Notificaciones</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>📦 Respaldo de Progreso</h3>
+                    <p style="margin-bottom: 20px; color: var(--gray-700);">
+                        Exporta tu progreso para crear una copia de seguridad o importa un archivo previamente guardado
+                        para restaurar tu avance.
+                    </p>
+
+                    <div class="backup-actions">
+                        <div class="backup-action-card">
+                            <div class="backup-icon">📥</div>
+                            <h4>Exportar Progreso</h4>
+                            <p>Descarga un archivo JSON con todo tu progreso actual</p>
+                            <button class="btn btn-primary btn-full" id="export-progress-btn">
+                                💾 Exportar Progreso
+                            </button>
+                        </div>
+
+                        <div class="backup-action-card">
+                            <div class="backup-icon">📤</div>
+                            <h4>Importar Progreso</h4>
+                            <p>Restaura tu progreso desde un archivo de respaldo</p>
+                            <input type="file" id="import-progress-input" accept=".json" style="display: none;">
+                            <button class="btn btn-secondary btn-full" id="import-progress-btn">
+                                📂 Importar Progreso
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-error" id="backup-error"></div>
+                    <div class="backup-success" id="backup-success"></div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Cuenta</h3>
+                    <button class="btn btn-secondary" id="change-password-btn">Cambiar Contraseña</button>
+                    <button class="btn btn-danger" id="delete-account-btn">Eliminar Cuenta</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Generator Screen -->
+        <div id="ai-generator-screen" class="screen">
+            <div class="settings-container">
+                <h2 class="screen-title">🤖 Generador de Módulos IA</h2>
+
+                <div class="settings-section">
+                    <h3>Crear Nuevo Curso Progresivo</h3>
+                    <p style="margin-bottom: 20px; color: var(--gray-700);">
+                        Crea un curso personalizado sobre cualquier tema.
+                        El sistema generará módulos progresivos: empieza con el Módulo 1 (básico) de 4 niveles,
+                        y continúa generando módulos más avanzados usando el botón "Continuar Curso".
+                    </p>
+
+                    <div class="form-group">
+                        <label for="ai-topic">Tema del Módulo</label>
+                        <input type="text" id="ai-topic" class="form-input"
+                            placeholder="Ej: Programación en Python, Historia de México, Matemáticas..." required>
+                        <small style="color: var(--gray-700); display: block; margin-top: 5px;">
+                            El curso se generará progresivamente: cada módulo tendrá 4 niveles/lecciones
+                        </small>
+                    </div>
+
+                    <div class="form-error" id="ai-error"></div>
+
+                    <button class="btn btn-primary btn-full" id="generate-course-btn">
+                        🌟 Iniciar Nuevo Curso IA
+                    </button>
+
+                    <hr style="border: 0; border-top: 1px solid var(--gray-200); margin: 30px 0;">
+
+                    <h3>Gestión de Módulos</h3>
+                    <p style="margin-bottom: 15px; color: var(--gray-700);">
+                        Al generar módulos IA, los módulos originales de AulaVerde se ocultarán automáticamente.
+                    </p>
+
+                    <button class="btn btn-secondary btn-full" id="restore-original-btn">
+                        🔄 Restaurar Módulos Originales de AulaVerde
+                    </button>
+                    <small style="color: var(--gray-700); display: block; margin-top: 5px; text-align: center;">
+                        Esto eliminará todos los módulos generados por IA
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Screen -->
+        <div id="report-screen" class="screen">
+            <div class="settings-container">
+                <h2 class="screen-title">📄 Reporte de Progreso</h2>
+
+                <!-- Progress Summary -->
+                <div class="settings-section">
+                    <h3>Resumen de Tu Progreso</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-card-icon">⭐</div>
+                            <div class="stat-card-value" id="report-xp">0</div>
+                            <div class="stat-card-label">XP Total</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-icon">🔥</div>
+                            <div class="stat-card-value" id="report-streak">0</div>
+                            <div class="stat-card-label">Racha (días)</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-icon">✅</div>
+                            <div class="stat-card-value" id="report-completed">0</div>
+                            <div class="stat-card-label">Lecciones Completadas</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-icon">🎯</div>
+                            <div class="stat-card-value" id="report-accuracy">0%</div>
+                            <div class="stat-card-label">Precisión</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Certificate Preview -->
+                <div class="settings-section">
+                    <h3>Certificado de Progreso</h3>
+                    <p style="margin-bottom: 20px; color: var(--gray-700);">
+                        Descarga tu certificado oficial de AulaVerde con todos tus logros.
+                    </p>
+
+                    <!-- Certificate Preview Card -->
+                    <div class="certificate-preview">
+                        <div class="certificate-border">
+                            <div class="certificate-header">
+                                <span class="certificate-logo">🌱 AulaVerde</span>
+                            </div>
+                            <h2 class="certificate-title">Certificado de Progreso</h2>
+                            <p class="certificate-text">Este certificado se otorga a</p>
+                            <h3 class="certificate-name" id="cert-preview-name">Estudiante</h3>
+                            <p class="certificate-text">Por completar con éxito</p>
+                            <div class="certificate-stats">
+                                <div class="cert-stat">
+                                    <strong id="cert-preview-modules">0</strong> Módulos
+                                </div>
+                                <div class="cert-stat">
+                                    <strong id="cert-preview-lessons">0</strong> Lecciones
+                                </div>
+                                <div class="cert-stat">
+                                    <strong id="cert-preview-xp">0</strong> XP
+                                </div>
+                            </div>
+                            <p class="certificate-date" id="cert-preview-date">Fecha</p>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary btn-full btn-download-pdf" id="download-pdf-btn">
+                        📥 Descargar Certificado PDF
+                    </button>
+                </div>
+
+                <!-- Modules Breakdown -->
+                <div class="settings-section">
+                    <h3>Módulos Completados</h3>
+                    <div id="modules-breakdown">
+                        <!-- Modules will be listed here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Completion Modal -->
+        <div class="completion-modal" id="completion-modal">
+            <div class="completion-content">
+                <div class="completion-icon">🎉</div>
+                <h2 class="completion-title">¡Lección Completada!</h2>
+                <div class="completion-stats">
+                    <div class="completion-stat">
+                        <div class="completion-stat-value" id="completion-xp">+50</div>
+                        <div class="completion-stat-label">XP</div>
+                    </div>
+                    <div class="completion-stat">
+                        <div class="completion-stat-value" id="completion-accuracy">100%</div>
+                        <div class="completion-stat-label">Precisión</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="completion-continue-btn">Continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
