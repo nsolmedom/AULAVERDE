@@ -2157,7 +2157,7 @@ function setupEventListeners() {
 // ============================================
 
 function renderProgressReport() {
-  const users = JSON.parse(localStorage.getItem('agroLingo_users') || '{}');
+  const users = JSON.parse(localStorage.getItem('aulaVerde_users') || '{}');
   const userProfile = users[appState.currentUser];
 
   if (!userProfile) return;
@@ -2244,7 +2244,7 @@ function renderModulesBreakdown() {
 }
 
 async function generateAndDownloadPDF() {
-  const users = JSON.parse(localStorage.getItem('agroLingo_users') || '{}');
+  const users = JSON.parse(localStorage.getItem('aulaVerde_users') || '{}');
   const userProfile = users[appState.currentUser];
 
   if (!userProfile) {
@@ -2577,7 +2577,7 @@ function exportProgress() {
 
   try {
     // Gather all user data
-    const users = JSON.parse(localStorage.getItem('agroLingo_users') || '{}');
+    const users = JSON.parse(localStorage.getItem('aulaVerde_users') || '{}');
     const userProfile = users[appState.currentUser];
 
     const backupData = {
@@ -2603,7 +2603,7 @@ function exportProgress() {
     // Create filename with date
     const date = new Date().toISOString().split('T')[0];
     const userName = userProfile?.name?.replace(/\s+/g, '_') || 'usuario';
-    a.download = `AgroLingo_Backup_${userName}_${date}.json`;
+    a.download = `AulaVerde_Backup_${userName}_${date}.json`;
 
     document.body.appendChild(a);
     a.click();
@@ -2669,12 +2669,12 @@ function importProgress(event) {
       }
 
       // Restore user profile
-      const users = JSON.parse(localStorage.getItem('agroLingo_users') || '{}');
+      const users = JSON.parse(localStorage.getItem('aulaVerde_users') || '{}');
       users[backupData.userEmail] = backupData.userProfile;
-      localStorage.setItem('agroLingo_users', JSON.stringify(users));
+      localStorage.setItem('aulaVerde_users', JSON.stringify(users));
 
       // Restore user data
-      const userDataKey = `agroLingo_userData_${backupData.userEmail}`;
+      const userDataKey = `aulaVerde_userData_${backupData.userEmail}`;
       localStorage.setItem(userDataKey, JSON.stringify(backupData.userData));
 
       // Restore AI Course State
@@ -2714,7 +2714,7 @@ function importProgress(event) {
       // If importing a different user, switch to that user
       if (backupData.userEmail !== appState.currentUser) {
         appState.currentUser = backupData.userEmail;
-        localStorage.setItem('agroLingo_currentUser', backupData.userEmail);
+        localStorage.setItem('aulaVerde_currentUser', backupData.userEmail);
       }
 
       // Save everything
