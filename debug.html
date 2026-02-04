@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug - AgroLingo</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+        }
+
+        .section {
+            background: #252526;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border-left: 3px solid #58cc02;
+        }
+
+        h2 {
+            color: #58cc02;
+            margin-top: 0;
+        }
+
+        .error {
+            color: #f48771;
+        }
+
+        .success {
+            color: #89e219;
+        }
+
+        pre {
+            background: #1e1e1e;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔍 AgroLingo - Diagnóstico de Errores</h1>
+
+    <div class="section">
+        <h2>1. Estado del Usuario</h2>
+        <div id="user-status"></div>
+    </div>
+
+    <div class="section">
+        <h2>2. Elementos DOM</h2>
+        <div id="dom-status"></div>
+    </div>
+
+    <div class="section">
+        <h2>3. Datos de Lecciones</h2>
+        <div id="lessons-status"></div>
+    </div>
+
+    <div class="section">
+        <h2>4. Errores de Consola</h2>
+        <div id="console-errors"></div>
+    </div>
+
+    <div class="section">
+        <h2>5. Acciones</h2>
+        <button onclick="clearCache()"
+            style="padding: 10px 20px; background: #58cc02; color: white; border: none; border-radius: 4px; cursor: pointer; margin: 5px;">
+            Limpiar LocalStorage
+        </button>
+        <button onclick="window.location.href='index.html'"
+            style="padding: 10px 20px; background: #1cb0f6; color: white; border: none; border-radius: 4px; cursor: pointer; margin: 5px;">
+            Ir a Index
+        </button>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Capturar errores
+        const errors = [];
+        window.onerror = function (msg, url, line, col, error) {
+            errors.push({ msg, url, line, col, error: error?.toString() });
+            updateErrorDisplay();
+        };
+
+        function updateErrorDisplay() {
+            const errorDiv = document.getElementById('console-errors');
+            if (errors.length === 0) {
+                errorDiv.innerHTML = '<span class="success">✓ No hay errores</span>';
+            } else {
+                errorDiv.innerHTML = '<span class="error">✗ Errores encontrados:</span><pre>' +
+                    JSON.stringify(errors, null, 2) + '</pre>';
+            }
+        }
+
+        // Verificar estado del usuario
+        function checkUserStatus() {
+            const currentUser = localStorage.getItem('agroLingo_currentUser');
+            const userDiv = document.getElementById('user-status');
+
+            if (currentUser) {
+                const userData = localStorage.getItem(`agroLingo_userData_${currentUser}`);
+                userDiv.innerHTML = `
+                    <span class="success">✓ Usuario logueado: ${currentUser}</span><br>
+                    <pre>${userData || 'Sin datos de usuario'}</pre>
+                `;
+            } else {
+                userDiv.innerHTML = '<span class="error">✗ No hay usuario logueado</span>';
+            }
+        }
+
+        // Verificar elementos DOM
+        function checkDOM() {
+            const domDiv = document.getElementById('dom-status');
+            const elements = [
+                'main-app',
+                'learning-path-container',
+                'auth-screen',
+                'lesson-screen'
+            ];
+
+            let html = '';
+            elements.forEach(id => {
+                const exists = document.getElementById(id) !== null;
+                html += `<div>${exists ? '<span class="success">✓</span>' : '<span class="error">✗</span>'} #${id}</div>`;
+            });
+
+            domDiv.innerHTML = html;
+        }
+
+        // Verificar datos de lecciones
+        function checkLessons() {
+            const lessonsDiv = document.getElementById('lessons-status');
+
+            if (typeof lessonsData !== 'undefined') {
+                lessonsDiv.innerHTML = `
+                    <span class="success">✓ lessonsData existe</span><br>
+                    <div>Unidades: ${lessonsData.units?.length || 0}</div>
+                    <pre>${JSON.stringify(lessonsData.units?.map(u => ({ id: u.id, title: u.title, lessons: u.lessons.length })), null, 2)}</pre>
+                `;
+            } else {
+                lessonsDiv.innerHTML = '<span class="error">✗ lessonsData no está definido</span>';
+            }
+        }
+
+        function clearCache() {
+            if (confirm('¿Seguro que quieres limpiar todo el localStorage?')) {
+                localStorage.clear();
+                alert('LocalStorage limpiado. Recarga la página.');
+                location.reload();
+            }
+        }
+
+        // Ejecutar diagnóstico
+        setTimeout(() => {
+            checkUserStatus();
+            checkDOM();
+            checkLessons();
+            updateErrorDisplay();
+        }, 500);
+    </script>
+</body>
+
+</html>
